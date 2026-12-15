@@ -34,13 +34,33 @@
 </main>
 <script>
 (function () {
-  var st = document.getElementById('status');
-  function go() { st.className = 'status ok'; st.textContent = 'الاتصال رجع ✅ جارٍ التحميل...'; setTimeout(function () { location.reload(); }, 400); }
-  document.getElementById('retry').addEventListener('click', function () {
-    if (navigator.onLine) go(); else { st.className = 'status'; st.textContent = 'لسه مفيش اتصال... جرّب بعد شوية.'; }
-  });
-  window.addEventListener('online', go);
-  if (!navigator.onLine) st.textContent = 'بنراقب الاتصال وهنحمّل الصفحة لوحدنا أول ما يرجع.';
+  var st = document.getElementById('status'), btn = document.getElementById('retry'), busy = false, timer = null;
+  function say(t, cls) { st.className = 'status' + (cls ? ' ' + cls : ''); st.textContent = t; }
+  /* فحص حقيقي: بنطلب نفس الصفحة من الموقع نفسه (من غير كاش). navigator.onLine بيقول بس إن الجهاز موصول بشبكة، مش إن الموقع بيرد */
+  function probe() {
+    var ctl = ('AbortController' in window) ? new AbortController() : null, t = setTimeout(function () { if (ctl) ctl.abort(); }, 8000);
+    var u = location.href.split('#')[0]; u += (u.indexOf('?') < 0 ? '?' : '&') + '_hk=' + Date.now();
+    return fetch(u, { cache: 'no-store', credentials: 'same-origin', signal: ctl ? ctl.signal : undefined })
+      .then(function (r) { clearTimeout(t); return r.status; })
+      .catch(function () { clearTimeout(t); return 0; });
+  }
+  function check(manual) {
+    if (busy) return; busy = true; btn.disabled = true;
+    say('بنتأكد من الاتصال بالموقع...');
+    probe().then(function (code) {
+      busy = false; btn.disabled = false;
+      if (code === 200) { say('الموقع بيرد ✅ جارٍ التحميل...', 'ok'); setTimeout(function () { location.reload(); }, 300); return; }
+      if (code === 404) { say('الصفحة دي مش موجودة على الموقع (404). ارجع للرئيسية وافتحها من هناك.'); return; }
+      if (code && code !== 504) { say('الموقع رد بخطأ (' + code + '). جرّب بعد دقيقة — ممكن يكون بيتحدّث.'); return; }
+      say(navigator.onLine
+        ? 'جهازك شايف إن فيه نت، لكن الموقع نفسه ما ردّش. النت ممكن يكون ضعيف أو الموقع بيتحدّث دلوقتي — هنحاول تاني لوحدنا.'
+        : 'لسه مفيش اتصال بالإنترنت — هنحاول تاني لوحدنا.');
+    });
+  }
+  btn.addEventListener('click', function () { check(true); });
+  window.addEventListener('online', function () { check(false); });
+  timer = setInterval(function () { if (!document.hidden) check(false); }, 12000);
+  check(false);
 })();
 </script>
 </body>
