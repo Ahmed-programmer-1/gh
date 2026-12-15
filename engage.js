@@ -41,7 +41,7 @@
   }
   function visits() { try { return parseInt(localStorage.getItem('hakim_visits'), 10) || 0; } catch (e) { return 0; } }
 
-  function siteName() { return (window.SITE_SETTINGS && window.SITE_SETTINGS.siteName) || 'منصة حكيم التعليمية'; }
+  function siteName() { return (window.SITE_SETTINGS && window.SITE_SETTINGS.siteName) || 'منصة حكيم للانمي'; }
   function share(text, url, done) {
     var data = { title: siteName(), text: text, url: url };
     if (navigator.share) { navigator.share(data).then(function () { done && done(true); }).catch(function () {}); return; }

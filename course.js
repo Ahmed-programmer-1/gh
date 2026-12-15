@@ -884,7 +884,7 @@ const HakimPlayer = (() => {
     };
   }
   function applyCourseSeo(id, data) {
-    const site = (window.SITE_SETTINGS && window.SITE_SETTINGS.siteName) || 'منصة حكيم التعليمية';
+    const site = (window.SITE_SETTINGS && window.SITE_SETTINGS.siteName) || 'منصة حكيم للانمي';
     const seo = data.seo || {};
     const auto = seoAuto(data, site);
     const title = seo.title || auto.title;
@@ -952,7 +952,7 @@ const HakimPlayer = (() => {
   function applyEpisodeSeo(index) {
     const c = window.__seoCourse; if (!c) return;
     const v = (c.data.videos || [])[index]; if (!v) return;
-    const site = (window.SITE_SETTINGS && window.SITE_SETTINGS.siteName) || 'منصة حكيم التعليمية';
+    const site = (window.SITE_SETTINGS && window.SITE_SETTINGS.siteName) || 'منصة حكيم للانمي';
     const es = epSeoFor(c.data, index, site), full = es.title.indexOf(site) > -1 ? es.title : `${es.title} | ${site}`;
     const base = location.href.split('#')[0].split('?')[0], url = window.__COURSE_ID ? base : `${base}?id=${encodeURIComponent(c.id)}`, epUrl = (window.__EP_PAGES && window.__COURSE_ID && index < 2000) ? hakimAbsUrl(hakimEpPath(window.__COURSE_ID, index + 1)) : `${url}${url.indexOf('?') > -1 ? '&' : '?'}ep=${index + 1}`;  /* لو صفحات الحلقات الثابتة مفعّلة، الـcanonical بتاع أي حلقة هو صفحتها الثابتة */
     document.title = full;
@@ -1334,7 +1334,7 @@ const HakimPlayer = (() => {
   /* ===== مرحلة المشغّل: العنوان والإجراءات ===== */
   function renderWatchHeader(index, v) {
     const t = document.getElementById('watchTitle'); if (!t) return;
-    const num = episodeNumber(index), site = (window.SITE_SETTINGS && window.SITE_SETTINGS.siteName) || 'منصة حكيم التعليمية';
+    const num = episodeNumber(index), site = (window.SITE_SETTINGS && window.SITE_SETTINGS.siteName) || 'منصة حكيم للانمي';
     const c = window.__seoCourse, es = c ? epSeoFor(c.data, index, site) : { title: v.title || ('الحلقة ' + num) };
     /* H1 خاص بالحلقة فوق المشغّل (عنوان سيو الحلقة) */
     t.innerHTML = `${hakimEscapeHtml(((v.seo && v.seo.h1) || es.title))}<small>${courseMeta.seasonLabel ? hakimEscapeHtml(courseMeta.seasonLabel) + ' — ' : ''}${hakimEscapeHtml(courseMeta.name)}</small><small class="watch-pos">الحلقة ${num} من ${currentVideos.length}</small>`;
@@ -1345,7 +1345,7 @@ const HakimPlayer = (() => {
     let host = document.getElementById('epAbout');
     if (!host) { host = document.createElement('section'); host.id = 'epAbout'; host.className = 'ep-about'; const wa = document.getElementById('watchActions'); if (wa && wa.parentNode) wa.parentNode.insertBefore(host, wa); }
     const c = window.__seoCourse; if (!c) { host.innerHTML = ''; return; }
-    const site = (window.SITE_SETTINGS && window.SITE_SETTINGS.siteName) || 'منصة حكيم التعليمية', es = epSeoFor(c.data, index, site);
+    const site = (window.SITE_SETTINGS && window.SITE_SETTINGS.siteName) || 'منصة حكيم للانمي', es = epSeoFor(c.data, index, site);
     const kws = String(es.keywords || '').split(',').map(x => x.trim()).filter(Boolean);
     host.innerHTML = es.description || kws.length ? `<h2>عن هذه الحلقة</h2>${es.description ? `<p>${hakimEscapeHtml(es.description)}</p>` : ''}${kws.length ? `<div class="ep-kws">${kws.map(k => `<span>${hakimEscapeHtml(k)}</span>`).join('')}</div>` : ''}` : '';
   }
