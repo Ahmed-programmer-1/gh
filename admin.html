@@ -5066,7 +5066,7 @@ function srvOpen(kind, sid) {
   $('#srvLinks').value = isMain ? '' : rows.map(r => s ? srvLinkOf(r, kind, s.id) : '').join('\n');
   $('#srvLinks').disabled = !!isMain; $('#srvStart').disabled = !!isMain;
   state._srv.defName = $('#srvName').value;   /* لو سبت الاسم زي ما هو، بيتسمّى باسم الاستضافة (uqload…) */
-  $('#srvInfo').textContent = isMain ? 'السيرفر الأساسي = الروابط اللي في خانة كل حلقة. تقدر تغيّر اسمه أو تؤرشفه بس.' : `الصق روابط السيرفر: رابط في كل سطر بترتيب الحلقات (عدد الحلقات الحالي: ${rows.length}). لو الكورس لسه فاضي بتتعمل الحلقات تلقائيًا، ولو الروابط أقل من الحلقات هننبّهك. ولو سبت الاسم زي ما هو بيتسمّى باسم الاستضافة.`;
+  $('#srvInfo').textContent = isMain ? 'السيرفر الأساسي = الروابط اللي في خانة كل حلقة. تقدر تغيّر اسمه أو تؤرشفه بس.' : `الصق روابط السيرفر: رابط في كل سطر بترتيب الحلقات (عدد الحلقات الحالي: ${rows.length}). لو الكورس لسه فاضي بتتعمل الحلقات تلقائيًا من الروابط دي (أول سيرفر بيحدّد عدد الحلقات). وأي سيرفر بعده لازم عدد روابطه = عدد الحلقات بالظبط. ولو سبت الاسم زي ما هو بيتسمّى باسم الاستضافة.`;
   $('#srvModal').style.display = 'flex'; /* .admin-overlay */
 }
 /* اسم الاستضافة من أول رابط: https://uqload.vc/x.html ← uqload (بيتعامل مع co.uk وزيها) */
@@ -5084,25 +5084,27 @@ function srvApply() {
   let s = sid ? arr.find(x => x.id === sid) : null;
   if (s && s.id === 'main') { s.name = name; $('#srvModal').style.display = 'none'; srvRender(); markDirty(); return; }
   const lines = $('#srvLinks').value.replace(/\r/g, '').split('\n').map(l => l.trim()), start = Math.max(1, parseInt($('#srvStart').value, 10) || 1) - 1;
-  const links = lines.filter((l, i) => l || i < lines.length - 1);
+  const links = lines.slice(); while (links.length && !links[links.length - 1]) links.pop();   /* بنشيل الأسطر الفاضية اللي في آخر اللصق بس */
   const bad = links.filter(l => l && !/^(https?:)?\/\//i.test(l) && !/^<iframe/i.test(l));
   if (bad.length) { toast(`فيه ${bad.length} سطر مش رابط صحيح (لازم يبدأ بـ http).`, 'error'); return; }
   const isNew = !s;
   /* سيرفر جديد ولسه ما غيّرتش اسمه ← اسمه من الاستضافة (uqload…) */
   if (isNew && (!typed || typed === defName)) { const h = srvHostName(links.find(l => l) || ''); if (h) name = h; }
-  /* أول سيرفر فيديو في كورس لسه من غير أي رابط ← هو الأساسي (روابطه في خانة كل حلقة) وبتتعمل له الحلقات تلقائيًا */
-  const rowHasAny = (r) => (r.querySelector('.v-link').value || '').trim() || Object.keys(rowJson(r, 'sources')).length;
-  const usesMain = kind === 'video' && isNew && !rows.some(rowHasAny);
+  /* النظام الأساسي: الكورس بيقوم على تعدد السيرفرات، وكل سيرفر لازم يكون عدد روابطه = عدد الحلقات (عشان الزائر لو بدّل السيرفر يفضل في نفس الحلقة).
+     أول سيرفر في كورس لسه من غير أي رابط (فيديو أو تحميل) هو اللي بيحدّد عدد الحلقات: بتتعمل له الحلقات تلقائيًا من غير أي سؤال، وروابطه بتتعامل كأنها الروابط الأصلية.
+     أي سيرفر بعده لازم يطابق عدد الحلقات بالظبط وإلا بيتوقف قبل ما يتغيّر أي حاجة. */
+  const rowHasAny = (r) => (r.querySelector('.v-link').value || '').trim() || Object.keys(rowJson(r, 'sources')).length || Object.keys(rowJson(r, 'downloads')).length;
+  const epCount = rows.reduce((n, r, i) => rowHasAny(r) ? i + 1 : n, 0);   /* عدد الحلقات الفعلي (آخر حلقة فيها أي رابط) */
+  const fresh = epCount === 0;
+  const usesMain = kind === 'video' && isNew && fresh;
   const need = start + links.length, miss = need - rows.length;
-  if (miss > 0) {
-    if (kind === 'video') {
-      if (!usesMain && !confirm(`الروابط (${links.length}) أكتر من الحلقات المتاحة (${rows.length - start}). أنشئ ${miss} حلقة جديدة؟`)) return;
-    } else if (!confirm(`الروابط (${links.length}) أكتر من الحلقات المتاحة (${rows.length - start}). الزيادة هتتجاهل. تكمّل؟`)) return;
+  if (!fresh && links.some(Boolean) && need !== epCount) {
+    toast(`⛔ «${name}» فيه ${need} رابط والكورس فيه ${epCount} حلقة. لازم كل سيرفر يكون عدد روابطه ${epCount} بالظبط (وإلا الزائر لما يبدّل السيرفر هيشوف حلقة مختلفة). راجع الروابط — لو ناقص حلقة سيب سطرها فاضي بدل ما تحذفه.`, 'error'); return;
   }
-  const total = (kind === 'video' ? Math.max(rows.length, need) : rows.length), filledN = links.slice(0, Math.max(0, total - start)).filter(Boolean).length, lack = (total - start) - filledN;
+  const total = fresh ? need : epCount, filledN = links.slice(0, Math.max(0, total - start)).filter(Boolean).length, lack = (total - start) - filledN;
   if (links.length && lack > 0 && !confirm(`⚠️ السيرفر «${name}» فيه ${filledN} رابط بس، والحلقات ${total - start}. ${lack} حلقة هتبقى بدون رابط في السيرفر ده. تكمّل؟`)) return;
   /* إنشاء الحلقات الناقصة (أرقامها بعد آخر رقم موجود) */
-  if (kind === 'video' && miss > 0) {
+  if (miss > 0) {
     let n = Math.max(0, ...rows.map(r => parseInt(r.querySelector('.v-num').value, 10) || 0));
     for (let k = rows.length; k < need; k++) addVideoRow({ title: '', link: '', num: ++n });
     rows = ppRowsAll();
@@ -6977,7 +6979,7 @@ function collectEditorData(keepEmpty) {
       ...(Object.keys(rowJson(row, 'downloads')).length ? { downloads: rowJson(row, 'downloads') } : {}),
       ...(Object.values(rowJson(row, 'seo')).some(Boolean) ? { seo: rowJson(row, 'seo') } : {}),
       ...(row.dataset.linkStatus ? { linkStatus: row.dataset.linkStatus } : {})
-    }; }).filter(v => keepEmpty || v.link || (v.sources && Object.keys(v.sources).length)),
+    }; }).filter(v => keepEmpty || v.link || (v.sources && Object.keys(v.sources).length) || (v.downloads && Object.keys(v.downloads).length)),
     ...(state.vsrv && state.vsrv.length ? { videoServers: state.vsrv } : {}),
     ...(state.dsrv && state.dsrv.length ? { downloadServers: state.dsrv } : {})
   };
