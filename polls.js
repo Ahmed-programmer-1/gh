@@ -4,7 +4,7 @@ window.POLLS = [
   {
     "id": 1797370010294,
     "question": "ما رايكم بالمنصة",
-    "maxSelections": 1,
+    "maxSelections": 2,
     "options": [
       {
         "id": "omxp7p3ufa",
