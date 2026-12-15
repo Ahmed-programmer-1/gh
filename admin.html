@@ -5063,7 +5063,7 @@ function srvOpen(kind, sid) {
   $('#srvName').value = s ? s.name : (kind === 'dl' ? `التحميل من سيرفر ${arr.length + 1}` : `سيرفر ${arr.filter(x => x.id !== 'main').length + 1}`);
   $('#srvStart').value = 1;
   const isMain = s && s.id === 'main';
-  $('#srvLinks').value = isMain ? '' : rows.map(r => s ? srvLinkOf(r, kind, s.id) : '').join('\n');
+  $('#srvLinks').value = isMain ? '' : (s ? rows.map(r => srvLinkOf(r, kind, s.id)).join('\n') : '');
   $('#srvLinks').disabled = !!isMain; $('#srvStart').disabled = !!isMain;
   state._srv.defName = $('#srvName').value;   /* لو سبت الاسم زي ما هو، بيتسمّى باسم الاستضافة (uqload…) */
   $('#srvInfo').textContent = isMain ? 'السيرفر الأساسي = الروابط اللي في خانة كل حلقة. تقدر تغيّر اسمه أو تؤرشفه بس.' : `الصق روابط السيرفر: رابط في كل سطر بترتيب الحلقات (عدد الحلقات الحالي: ${rows.length}). لو الكورس لسه فاضي بتتعمل الحلقات تلقائيًا من الروابط دي (أول سيرفر بيحدّد عدد الحلقات). وأي سيرفر بعده لازم عدد روابطه = عدد الحلقات بالظبط. ولو سبت الاسم زي ما هو بيتسمّى باسم الاستضافة.`;
@@ -5083,8 +5083,8 @@ function srvApply() {
   let rows = ppRowsAll(), name = name0;
   let s = sid ? arr.find(x => x.id === sid) : null;
   if (s && s.id === 'main') { s.name = name; $('#srvModal').style.display = 'none'; srvRender(); markDirty(); return; }
-  const lines = $('#srvLinks').value.replace(/\r/g, '').split('\n').map(l => l.trim()), start = Math.max(1, parseInt($('#srvStart').value, 10) || 1) - 1;
-  const links = lines.slice(); while (links.length && !links[links.length - 1]) links.pop();   /* بنشيل الأسطر الفاضية اللي في آخر اللصق بس */
+  const lines = $('#srvLinks').value.replace(/\r/g, '').split('\n').map(l => l.trim().replace(/^\d+\s*[.)\-:]\s+(?=(https?:)?\/\/|<iframe)/i, '')), start = Math.max(1, parseInt($('#srvStart').value, 10) || 1) - 1;
+  let links = lines.slice(); while (links.length && !links[links.length - 1]) links.pop();   /* بنشيل الأسطر الفاضية اللي في آخر اللصق بس */
   const bad = links.filter(l => l && !/^(https?:)?\/\//i.test(l) && !/^<iframe/i.test(l));
   if (bad.length) { toast(`فيه ${bad.length} سطر مش رابط صحيح (لازم يبدأ بـ http).`, 'error'); return; }
   const isNew = !s;
@@ -5097,6 +5097,8 @@ function srvApply() {
   const epCount = rows.reduce((n, r, i) => rowHasAny(r) ? i + 1 : n, 0);   /* عدد الحلقات الفعلي (آخر حلقة فيها أي رابط) */
   const fresh = epCount === 0;
   const usesMain = kind === 'video' && isNew && fresh;
+  if (fresh) { let k = 0; while (k < links.length && !links[k]) k++; if (k) links = links.slice(k); }   /* أول سيرفر: السطور الفاضية في الأول ملهاش معنى */
+  else if (links.some(l => !l) && links.filter(Boolean).length === epCount - start) links = links.filter(Boolean);   /* عدد الروابط الفعلية = عدد الحلقات ← السطور الفاضية زيادة من اللصق */
   const need = start + links.length, miss = need - rows.length;
   if (!fresh && links.some(Boolean) && need !== epCount) {
     toast(`⛔ «${name}» فيه ${need} رابط والكورس فيه ${epCount} حلقة. لازم كل سيرفر يكون عدد روابطه ${epCount} بالظبط (وإلا الزائر لما يبدّل السيرفر هيشوف حلقة مختلفة). راجع الروابط — لو ناقص حلقة سيب سطرها فاضي بدل ما تحذفه.`, 'error'); return;
