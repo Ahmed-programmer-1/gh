@@ -9826,7 +9826,6 @@ async function renderPollsAdmin() {
             <div class="field"><label title="لازم باقة فيها ميزة «التصويت على الأعمال القادمة» + تشغيل الجزء 18 من SQL"><input type="checkbox" class="poll-subs" ${p.subsOnly ? 'checked' : ''}> 🗳️ للمشتركين بس (ميزة التصويت)</label></div>
             <div class="field"><label>إظهار النسب</label><select class="poll-show"><option value="always" ${p.show !== 'after' ? 'selected' : ''}>دايمًا</option><option value="after" ${p.show === 'after' ? 'selected' : ''}>بعد ما يصوّت</option></select></div>
           </div>
-          </div>
           <div class="poll-opts-host">${opts}</div>
           <div style="display:flex;gap:8px;margin-top:10px">
             <button type="button" class="btn-secondary add-opt" data-i="${i}">+ إضافة خيار</button>
