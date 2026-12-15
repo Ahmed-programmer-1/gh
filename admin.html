@@ -3224,7 +3224,7 @@ async function loadDashboard() {
   try {
     const files = await ghListFiles();
     const ids = files
-      .filter(f => f.type === 'file' && /^[A-Za-z0-9_]+\.js$/i.test(f.name) && !EXCLUDED_FILES.includes(f.name.toLowerCase()))
+      .filter(f => f.type === 'file' && /^[A-Za-z0-9_-]+\.js$/i.test(f.name) && !EXCLUDED_FILES.includes(f.name.toLowerCase()))
       .map(f => f.name.replace(/\.js$/i, ''));
 
     let listIds = [];
@@ -4107,7 +4107,7 @@ function hakimHardReload() {
    عشان التحديث الشامل ما يكتبش فوق كورسات اتضافت/اتعدّلت من تبويب تاني أو جهاز تاني أو السيرفر المحلي بعد فتح لوحة التحكم. */
 async function syncStateFromRepo() {
   const files = await ghListFiles();
-  const ids = files.filter(f => f.type === 'file' && /^[A-Za-z0-9_]+\.js$/i.test(f.name) && !EXCLUDED_FILES.includes(f.name.toLowerCase())).map(f => f.name.replace(/\.js$/i, ''));
+  const ids = files.filter(f => f.type === 'file' && /^[A-Za-z0-9_-]+\.js$/i.test(f.name) && !EXCLUDED_FILES.includes(f.name.toLowerCase())).map(f => f.name.replace(/\.js$/i, ''));
   const listFile = await ghGetFile('courses-list.js');
   const listIds = listFile ? parseCoursesList(listFile.text) : state.publishedIds;
   if (listFile) state.coursesListSha = listFile.sha;
