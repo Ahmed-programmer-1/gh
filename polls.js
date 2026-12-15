@@ -3,21 +3,22 @@
 window.POLLS = [
   {
     "id": 1797370010294,
-    "question": "حمفق",
+    "question": "ما رايكم بالمنصة",
     "maxSelections": 1,
-    "mode": "live",
-    "allowChange": true,
-    "closed": false,
-    "show": "always",
     "options": [
       {
         "id": "omxp7p3ufa",
-        "label": "خيار 1"
+        "label": "1/10"
       },
       {
         "id": "omxp7p3ufb",
-        "label": "خيار 2"
+        "label": "3/10"
       }
-    ]
+    ],
+    "mode": "live",
+    "allowChange": true,
+    "closed": false,
+    "subsOnly": false,
+    "show": "always"
   }
 ];
